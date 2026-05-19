@@ -25,10 +25,13 @@ try {
     $conn = connectToDatabase();
 
     $sql = "SELECT
+                d.id        AS detail_id,
+                h.id        AS host_id,
                 h.hostname,
                 d.display_version,
                 d.install_date,
-                DATE_FORMAT(d.last_seen, '%Y-%m-%d') as last_seen
+                DATE_FORMAT(d.last_seen, '%Y-%m-%d') as last_seen,
+                d.source
             FROM software_inventory_detail d
             INNER JOIN assets h ON h.id = d.host_id
             WHERE d.app_id = ?

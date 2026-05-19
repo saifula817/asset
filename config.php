@@ -8,11 +8,11 @@
 
 // Load database credentials from secure location (outside web root)
 // Update this path to match your db_config.php location
-$db_config_path = 'C:\wamp64\db_config.php';
+$db_config_path = 'C:\xampp\htdocs\freeitsm\db_config.php';
 require_once($db_config_path);
 
 // Timezone
-date_default_timezone_set('America/New_York');
+date_default_timezone_set('Asia/Jakarta');
 
 // SSL Certificate Verification
 // WARNING: Setting this to false is INSECURE and should ONLY be used for testing!

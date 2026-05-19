@@ -15,6 +15,10 @@ $path_prefix = '../';
     <meta name="viewport" content="width=device-width, initial-scale=1.0">
     <title>Service Desk - Assets</title>
     <link rel="stylesheet" href="../assets/css/inbox.css">
+    <!-- Export libraries -->
+    <script src="https://cdnjs.cloudflare.com/ajax/libs/xlsx/0.18.5/xlsx.full.min.js"></script>
+    <script src="https://cdnjs.cloudflare.com/ajax/libs/jspdf/2.5.1/jspdf.umd.min.js"></script>
+    <script src="https://cdnjs.cloudflare.com/ajax/libs/jspdf-autotable/3.8.2/jspdf.plugin.autotable.min.js"></script>
     <style>
         .assets-container {
             display: flex;
@@ -500,6 +504,16 @@ $path_prefix = '../';
             background-color: #eceff1;
         }
 
+        .btn-edit {
+            background-color: #fff8e1;
+            color: #e65100;
+            border: 1px solid #ffcc80;
+        }
+
+        .btn-edit:hover {
+            background-color: #ffe0b2;
+        }
+
         /* History Modal */
         .modal-content.modal-wide {
             width: 700px;
@@ -873,6 +887,209 @@ $path_prefix = '../';
             background-color: #fff3e0;
             color: #e65100;
         }
+
+        /* ── Add Asset button ── */
+        .btn-add-asset {
+            display: flex;
+            align-items: center;
+            gap: 6px;
+            width: 100%;
+            padding: 8px 12px;
+            margin-top: 10px;
+            background-color: #0078d4;
+            color: white;
+            border: none;
+            border-radius: 4px;
+            font-size: 13px;
+            font-weight: 500;
+            cursor: pointer;
+            transition: background-color 0.15s;
+            box-sizing: border-box;
+            justify-content: center;
+        }
+        .btn-add-asset:hover { background-color: #106ebe; }
+
+        /* ── Group-by controls ── */
+        .groupby-bar {
+            display: flex;
+            align-items: center;
+            gap: 6px;
+            padding: 8px 15px;
+            background-color: #f0f4f8;
+            border-bottom: 1px solid #e0e0e0;
+            font-size: 12px;
+            color: #555;
+        }
+        .groupby-bar select {
+            font-size: 12px;
+            padding: 3px 6px;
+            border: 1px solid #ccc;
+            border-radius: 4px;
+            background: #fff;
+            flex: 1;
+        }
+        .groupby-bar select:focus { outline: none; border-color: #0078d4; }
+
+        /* ── Group headers in asset list ── */
+        .asset-group-header {
+            padding: 6px 15px;
+            background-color: #f0f4f8;
+            border-bottom: 1px solid #dde3ea;
+            font-size: 11px;
+            font-weight: 700;
+            color: #546e7a;
+            text-transform: uppercase;
+            letter-spacing: 0.4px;
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+        }
+        .asset-group-count {
+            background: #cfd8dc;
+            color: #37474f;
+            padding: 1px 7px;
+            border-radius: 10px;
+            font-size: 10px;
+        }
+
+        /* ── Add Asset modal ── */
+        .modal-content.modal-add-asset {
+            width: 640px;
+            max-height: 90vh;
+        }
+        .add-asset-grid {
+            display: grid;
+            grid-template-columns: 1fr 1fr;
+            gap: 14px 20px;
+        }
+        .add-asset-grid .full-width { grid-column: 1 / -1; }
+        .form-input {
+            width: 100%;
+            padding: 9px 11px;
+            border: 1px solid #ddd;
+            border-radius: 4px;
+            font-size: 14px;
+            box-sizing: border-box;
+        }
+        .form-input:focus {
+            outline: none;
+            border-color: #0078d4;
+            box-shadow: 0 0 0 2px rgba(0,120,212,0.1);
+        }
+        .form-input.invalid { border-color: #dc3545; }
+        .form-section-title {
+            font-size: 12px;
+            font-weight: 700;
+            color: #546e7a;
+            text-transform: uppercase;
+            letter-spacing: 0.4px;
+            margin: 6px 0 2px;
+        }
+        .modal-error {
+            background: #fff0f0;
+            border: 1px solid #f5c6cb;
+            color: #721c24;
+            padding: 8px 12px;
+            border-radius: 4px;
+            font-size: 13px;
+            margin-bottom: 12px;
+            display: none;
+        }
+
+        /* ── Disk rows inside modal ── */
+        .disk-rows-container { margin-top: 4px; }
+        .disk-row {
+            display: grid;
+            grid-template-columns: 70px 1fr 80px 120px 120px 34px;
+            gap: 6px;
+            align-items: center;
+            margin-bottom: 6px;
+        }
+        .disk-row .form-input { margin: 0; }
+        .disk-row-header {
+            display: grid;
+            grid-template-columns: 70px 1fr 80px 120px 120px 34px;
+            gap: 6px;
+            margin-bottom: 4px;
+        }
+        .disk-row-header span {
+            font-size: 10px;
+            font-weight: 700;
+            color: #78909c;
+            text-transform: uppercase;
+            letter-spacing: 0.3px;
+        }
+        .btn-remove-disk {
+            background: #ffebee;
+            color: #c62828;
+            border: 1px solid #ffcdd2;
+            border-radius: 4px;
+            width: 28px;
+            height: 34px;
+            cursor: pointer;
+            font-size: 15px;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            flex-shrink: 0;
+        }
+        .btn-remove-disk:hover { background: #ffcdd2; }
+        .btn-add-disk {
+            background: #e8f5e9;
+            color: #2e7d32;
+            border: 1px solid #c8e6c9;
+            border-radius: 4px;
+            padding: 5px 12px;
+            font-size: 12px;
+            cursor: pointer;
+            margin-top: 4px;
+        }
+        .btn-add-disk:hover { background: #c8e6c9; }
+        .disk-empty-hint {
+            font-size: 12px;
+            color: #aaa;
+            font-style: italic;
+            padding: 6px 0;
+        }
+
+        /* ── Export controls ── */
+        .export-bar {
+            display: flex;
+            align-items: center;
+            gap: 6px;
+            padding: 7px 15px;
+            background-color: #f8f9fa;
+            border-bottom: 1px solid #e0e0e0;
+            font-size: 12px;
+        }
+        .export-bar-label { color: #555; white-space: nowrap; }
+        .export-scope-select {
+            font-size: 12px;
+            padding: 3px 6px;
+            border: 1px solid #ccc;
+            border-radius: 4px;
+            background: #fff;
+            flex: 1;
+        }
+        .export-scope-select:focus { outline: none; border-color: #0078d4; }
+        .btn-export {
+            display: flex;
+            align-items: center;
+            gap: 4px;
+            padding: 4px 10px;
+            border: none;
+            border-radius: 4px;
+            font-size: 12px;
+            font-weight: 600;
+            cursor: pointer;
+            white-space: nowrap;
+            transition: background 0.15s;
+        }
+        .btn-export-excel { background: #1d7044; color: #fff; }
+        .btn-export-excel:hover { background: #155733; }
+        .btn-export-pdf   { background: #c0392b; color: #fff; }
+        .btn-export-pdf:hover   { background: #962d22; }
+        .btn-export:disabled { opacity: .5; cursor: not-allowed; }
     </style>
 </head>
 <body>
@@ -884,7 +1101,35 @@ $path_prefix = '../';
             <div class="assets-list-header">
                 <h3>Assets</h3>
                 <input type="text" class="search-box" id="assetSearch" placeholder="Search by hostname..." oninput="searchAssets()" autocomplete="off">
+                <button class="btn-add-asset" onclick="openAddAssetModal()">
+                    <svg width="14" height="14" viewBox="0 0 14 14" fill="none" xmlns="http://www.w3.org/2000/svg"><path d="M7 1v12M1 7h12" stroke="currentColor" stroke-width="2" stroke-linecap="round"/></svg>
+                    Add Asset Manually
+                </button>
                 <div class="asset-count" id="assetCount"></div>
+            </div>
+            <div class="groupby-bar">
+                <span>Group by:</span>
+                <select id="groupBySelect" onchange="renderAssetsList()">
+                    <option value="">None</option>
+                    <option value="type">Asset Type</option>
+                    <option value="status">Asset Status</option>
+                </select>
+            </div>
+            <div class="export-bar">
+                <span class="export-bar-label">Export:</span>
+                <select id="exportScopeSelect" class="export-scope-select">
+                    <option value="all">All Assets</option>
+                    <option value="type">By Asset Type</option>
+                    <option value="status">By Asset Status</option>
+                </select>
+                <button class="btn-export btn-export-excel" onclick="exportAssets('excel')" title="Export to Excel">
+                    <svg width="12" height="12" viewBox="0 0 24 24" fill="none" xmlns="http://www.w3.org/2000/svg"><path d="M14 2H6a2 2 0 0 0-2 2v16a2 2 0 0 0 2 2h12a2 2 0 0 0 2-2V8l-6-6z" stroke="currentColor" stroke-width="2" stroke-linejoin="round"/><path d="M14 2v6h6M8 13l2 2 4-4" stroke="currentColor" stroke-width="2" stroke-linecap="round"/></svg>
+                    Excel
+                </button>
+                <button class="btn-export btn-export-pdf" onclick="exportAssets('pdf')" title="Export to PDF">
+                    <svg width="12" height="12" viewBox="0 0 24 24" fill="none" xmlns="http://www.w3.org/2000/svg"><path d="M14 2H6a2 2 0 0 0-2 2v16a2 2 0 0 0 2 2h12a2 2 0 0 0 2-2V8l-6-6z" stroke="currentColor" stroke-width="2" stroke-linejoin="round"/><path d="M14 2v6h6" stroke="currentColor" stroke-width="2"/><path d="M9 13h1a1 1 0 0 1 0 2H9v-2zm0 2v2m6-4v4m0-4a1 1 0 0 1 1 1v2a1 1 0 0 1-1 1" stroke="currentColor" stroke-width="1.5" stroke-linecap="round"/></svg>
+                    PDF
+                </button>
             </div>
             <div class="assets-list" id="assetsList">
                 <div class="loading">
@@ -936,6 +1181,224 @@ $path_prefix = '../';
             </div>
             <div class="modal-footer">
                 <button class="btn btn-secondary" onclick="closeHistoryModal()">Close</button>
+            </div>
+        </div>
+    </div>
+
+    <!-- Add Asset Manually Modal -->
+    <div class="modal" id="addAssetModal">
+        <div class="modal-content modal-add-asset">
+            <div class="modal-header">
+                <span>Add Asset Manually</span>
+                <button class="modal-close" onclick="closeAddAssetModal()">&times;</button>
+            </div>
+            <div class="modal-body">
+                <div class="modal-error" id="addAssetError"></div>
+                <div class="add-asset-grid">
+
+                    <!-- Classification -->
+                    <div class="full-width">
+                        <div class="form-section-title">Classification</div>
+                    </div>
+                    <div class="form-group">
+                        <label class="form-label">Type</label>
+                        <select class="form-input form-select" id="aa_asset_type_id">
+                            <option value="">-- None --</option>
+                        </select>
+                    </div>
+                    <div class="form-group">
+                        <label class="form-label">Status</label>
+                        <select class="form-input form-select" id="aa_asset_status_id">
+                            <option value="">-- None --</option>
+                        </select>
+                    </div>
+
+                    <!-- Identity -->
+                    <div class="full-width">
+                        <div class="form-section-title">Identity</div>
+                    </div>
+                    <div class="form-group">
+                        <label class="form-label">Hostname <span style="color:#dc3545">*</span></label>
+                        <input type="text" class="form-input" id="aa_hostname" placeholder="e.g. PC-FINANCE-01" autocomplete="off">
+                    </div>
+                    <div class="form-group">
+                        <label class="form-label">Service Tag</label>
+                        <input type="text" class="form-input" id="aa_service_tag" placeholder="e.g. ABC1234" autocomplete="off">
+                    </div>
+                    <div class="form-group">
+                        <label class="form-label">Manufacturer</label>
+                        <input type="text" class="form-input" id="aa_manufacturer" placeholder="e.g. Dell" autocomplete="off">
+                    </div>
+                    <div class="form-group">
+                        <label class="form-label">Model</label>
+                        <input type="text" class="form-input" id="aa_model" placeholder="e.g. OptiPlex 7090" autocomplete="off">
+                    </div>
+
+                    <!-- Hardware -->
+                    <div class="full-width">
+                        <div class="form-section-title">Hardware</div>
+                    </div>
+                    <div class="form-group">
+                        <label class="form-label">CPU</label>
+                        <input type="text" class="form-input" id="aa_cpu_name" placeholder="e.g. Intel Core i9-11900" autocomplete="off">
+                    </div>
+                    <div class="form-group">
+                        <label class="form-label">CPU Speed (Hz)</label>
+                        <input type="number" class="form-input" id="aa_speed" placeholder="e.g. 2500000000" autocomplete="off">
+                    </div>
+                    <div class="form-group">
+                        <label class="form-label">Memory (bytes)</label>
+                        <input type="number" class="form-input" id="aa_memory" placeholder="e.g. 34359738368" autocomplete="off">
+                    </div>
+                    <div class="form-group">
+                        <label class="form-label">BIOS Version</label>
+                        <input type="text" class="form-input" id="aa_bios_version" placeholder="e.g. 2.8.0" autocomplete="off">
+                    </div>
+
+                    <!-- Software -->
+                    <div class="full-width">
+                        <div class="form-section-title">Software</div>
+                    </div>
+                    <div class="form-group">
+                        <label class="form-label">Operating System</label>
+                        <input type="text" class="form-input" id="aa_operating_system" placeholder="e.g. Windows 11 Pro" autocomplete="off">
+                    </div>
+                    <div class="form-group">
+                        <label class="form-label">Feature Release</label>
+                        <input type="text" class="form-input" id="aa_feature_release" placeholder="e.g. 23H2" autocomplete="off">
+                    </div>
+                    <div class="form-group">
+                        <label class="form-label">Build Number</label>
+                        <input type="text" class="form-input" id="aa_build_number" placeholder="e.g. 22631.3007" autocomplete="off">
+                    </div>
+
+                    <!-- Storage -->
+                    <div class="full-width">
+                        <div class="form-section-title" style="margin-top:8px;">Storage <span style="font-weight:400;text-transform:none;font-size:11px;color:#aaa;">(optional)</span></div>
+                    </div>
+                    <div class="full-width">
+                        <div class="disk-row-header">
+                            <span>Drive</span><span>Label</span><span>FS</span><span>Size (GB)</span><span>Free (GB)</span><span></span>
+                        </div>
+                        <div class="disk-rows-container" id="aa_disk_rows">
+                            <div class="disk-empty-hint" id="aa_disk_empty">No disks added yet.</div>
+                        </div>
+                        <button type="button" class="btn-add-disk" onclick="addDiskRow('aa')">+ Add Disk</button>
+                    </div>
+                </div>
+            </div>
+            <div class="modal-footer">
+                <button class="btn btn-secondary" onclick="closeAddAssetModal()">Cancel</button>
+                <button class="btn btn-primary" id="saveAssetBtn" onclick="saveNewAsset()">Save Asset</button>
+            </div>
+        </div>
+    </div>
+
+    <!-- Edit Asset Modal -->
+    <div class="modal" id="editAssetModal">
+        <div class="modal-content modal-add-asset">
+            <div class="modal-header">
+                <span>Edit Asset</span>
+                <button class="modal-close" onclick="closeEditAssetModal()">&times;</button>
+            </div>
+            <div class="modal-body">
+                <div class="modal-error" id="editAssetError"></div>
+                <div class="add-asset-grid">
+
+                    <!-- Classification -->
+                    <div class="full-width">
+                        <div class="form-section-title">Classification</div>
+                    </div>
+                    <div class="form-group">
+                        <label class="form-label">Type</label>
+                        <select class="form-input form-select" id="ea_asset_type_id">
+                            <option value="">-- None --</option>
+                        </select>
+                    </div>
+                    <div class="form-group">
+                        <label class="form-label">Status</label>
+                        <select class="form-input form-select" id="ea_asset_status_id">
+                            <option value="">-- None --</option>
+                        </select>
+                    </div>
+
+                    <!-- Identity -->
+                    <div class="full-width">
+                        <div class="form-section-title">Identity</div>
+                    </div>
+                    <div class="form-group">
+                        <label class="form-label">Hostname <span style="color:#dc3545">*</span></label>
+                        <input type="text" class="form-input" id="ea_hostname" autocomplete="off">
+                    </div>
+                    <div class="form-group">
+                        <label class="form-label">Service Tag</label>
+                        <input type="text" class="form-input" id="ea_service_tag" autocomplete="off">
+                    </div>
+                    <div class="form-group">
+                        <label class="form-label">Manufacturer</label>
+                        <input type="text" class="form-input" id="ea_manufacturer" autocomplete="off">
+                    </div>
+                    <div class="form-group">
+                        <label class="form-label">Model</label>
+                        <input type="text" class="form-input" id="ea_model" autocomplete="off">
+                    </div>
+
+                    <!-- Hardware -->
+                    <div class="full-width">
+                        <div class="form-section-title">Hardware</div>
+                    </div>
+                    <div class="form-group">
+                        <label class="form-label">CPU</label>
+                        <input type="text" class="form-input" id="ea_cpu_name" autocomplete="off">
+                    </div>
+                    <div class="form-group">
+                        <label class="form-label">CPU Speed (Hz)</label>
+                        <input type="number" class="form-input" id="ea_speed" autocomplete="off">
+                    </div>
+                    <div class="form-group">
+                        <label class="form-label">Memory (bytes)</label>
+                        <input type="number" class="form-input" id="ea_memory" autocomplete="off">
+                    </div>
+                    <div class="form-group">
+                        <label class="form-label">BIOS Version</label>
+                        <input type="text" class="form-input" id="ea_bios_version" autocomplete="off">
+                    </div>
+
+                    <!-- Software -->
+                    <div class="full-width">
+                        <div class="form-section-title">Software</div>
+                    </div>
+                    <div class="form-group">
+                        <label class="form-label">Operating System</label>
+                        <input type="text" class="form-input" id="ea_operating_system" autocomplete="off">
+                    </div>
+                    <div class="form-group">
+                        <label class="form-label">Feature Release</label>
+                        <input type="text" class="form-input" id="ea_feature_release" autocomplete="off">
+                    </div>
+                    <div class="form-group">
+                        <label class="form-label">Build Number</label>
+                        <input type="text" class="form-input" id="ea_build_number" autocomplete="off">
+                    </div>
+
+                    <!-- Storage -->
+                    <div class="full-width">
+                        <div class="form-section-title" style="margin-top:8px;">Storage <span style="font-weight:400;text-transform:none;font-size:11px;color:#aaa;">(optional)</span></div>
+                    </div>
+                    <div class="full-width">
+                        <div class="disk-row-header">
+                            <span>Drive</span><span>Label</span><span>FS</span><span>Size (GB)</span><span>Free (GB)</span><span></span>
+                        </div>
+                        <div class="disk-rows-container" id="ea_disk_rows">
+                            <div class="disk-empty-hint" id="ea_disk_empty">No disks added yet.</div>
+                        </div>
+                        <button type="button" class="btn-add-disk" onclick="addDiskRow('ea')">+ Add Disk</button>
+                    </div>
+                </div>
+            </div>
+            <div class="modal-footer">
+                <button class="btn btn-secondary" onclick="closeEditAssetModal()">Cancel</button>
+                <button class="btn btn-primary" id="updateAssetBtn" onclick="saveEditedAsset()">Save Changes</button>
             </div>
         </div>
     </div>
@@ -1020,10 +1483,11 @@ $path_prefix = '../';
             }
         }
 
-        // Render assets list
+        // Render assets list with optional grouping
         function renderAssetsList() {
             const container = document.getElementById('assetsList');
-            const countEl = document.getElementById('assetCount');
+            const countEl   = document.getElementById('assetCount');
+            const groupBy   = document.getElementById('groupBySelect').value;
 
             if (assets.length === 0) {
                 container.innerHTML = '<div class="empty-state">No assets found</div>';
@@ -1033,16 +1497,52 @@ $path_prefix = '../';
 
             countEl.textContent = `${assets.length} asset${assets.length !== 1 ? 's' : ''}`;
 
-            container.innerHTML = assets.map(asset => `
-                <div class="asset-item ${selectedAssetId == asset.id ? 'selected' : ''}" onclick="selectAsset(${asset.id})">
-                    <div class="asset-hostname">${escapeHtml(asset.hostname)}</div>
-                    <div class="asset-meta">
-                        <span class="${asset.user_count > 0 ? 'asset-assigned' : 'asset-unassigned'}">
-                            ${asset.user_count > 0 ? 'Assigned' : 'Unassigned'}
-                        </span>
-                    </div>
+            if (!groupBy) {
+                // Plain list
+                container.innerHTML = assets.map(asset => renderAssetItem(asset)).join('');
+                return;
+            }
+
+            // Build groups
+            const groups = {};
+            assets.forEach(asset => {
+                let label;
+                if (groupBy === 'type') {
+                    label = asset.asset_type_name || '— No Type —';
+                } else {
+                    label = asset.asset_status_name || '— No Status —';
+                }
+                if (!groups[label]) groups[label] = [];
+                groups[label].push(asset);
+            });
+
+            const sortedKeys = Object.keys(groups).sort((a, b) => {
+                // Put "No Type/Status" last
+                if (a.startsWith('—')) return 1;
+                if (b.startsWith('—')) return -1;
+                return a.localeCompare(b);
+            });
+
+            container.innerHTML = sortedKeys.map(label => `
+                <div class="asset-group-header">
+                    <span>${escapeHtml(label)}</span>
+                    <span class="asset-group-count">${groups[label].length}</span>
                 </div>
+                ${groups[label].map(asset => renderAssetItem(asset)).join('')}
             `).join('');
+        }
+
+        function renderAssetItem(asset) {
+            return `<div class="asset-item ${selectedAssetId == asset.id ? 'selected' : ''}" onclick="selectAsset(${asset.id})">
+                <div class="asset-hostname">${escapeHtml(asset.hostname)}</div>
+                <div class="asset-meta">
+                    <span class="${asset.user_count > 0 ? 'asset-assigned' : 'asset-unassigned'}">
+                        ${asset.user_count > 0 ? 'Assigned' : 'Unassigned'}
+                    </span>
+                    ${asset.asset_type_name ? `<span>${escapeHtml(asset.asset_type_name)}</span>` : ''}
+                    ${asset.asset_status_name ? `<span>${escapeHtml(asset.asset_status_name)}</span>` : ''}
+                </div>
+            </div>`;
         }
 
         // Search assets with debounce
@@ -1068,8 +1568,12 @@ $path_prefix = '../';
                     <div class="asset-detail-header">
                         <h2 class="asset-detail-hostname">${escapeHtml(selectedAsset.hostname)}</h2>
                         <div class="asset-detail-subtitle">Service Tag: ${escapeHtml(selectedAsset.service_tag) || '-'}</div>
-                        <div style="margin-top: 10px;">
+                        <div style="margin-top: 10px; display:flex; gap:8px;">
                             <button class="btn btn-outline btn-sm" onclick="openHistoryModal(${selectedAsset.id})">View History</button>
+                            <button class="btn btn-edit btn-sm" onclick="openEditAssetModal(${selectedAsset.id})">
+                                <svg width="12" height="12" viewBox="0 0 16 16" fill="none" xmlns="http://www.w3.org/2000/svg" style="vertical-align:-1px"><path d="M11.013 1.427a1.75 1.75 0 0 1 2.474 0l1.086 1.086a1.75 1.75 0 0 1 0 2.474l-8.61 8.61c-.21.21-.47.364-.756.445l-3.251.93a.75.75 0 0 1-.927-.928l.929-3.25c.081-.286.235-.547.445-.758l8.61-8.61Z" fill="currentColor"/></svg>
+                                Edit
+                            </button>
                         </div>
                         <div class="asset-assigned-bar" id="assignedBar">
                             <div class="asset-assigned-info" id="assignedInfo">
@@ -1740,6 +2244,512 @@ $path_prefix = '../';
                 closeHistoryModal();
             }
         });
+
+        /* ─────────────────────────────────────────────
+           Add Asset Manually
+        ───────────────────────────────────────────── */
+
+        function openAddAssetModal() {
+            // Populate type / status dropdowns from already-loaded lists
+            const typeSelect = document.getElementById('aa_asset_type_id');
+            const statusSelect = document.getElementById('aa_asset_status_id');
+
+            typeSelect.innerHTML = '<option value="">-- None --</option>' +
+                assetTypes.map(t => `<option value="${t.id}">${escapeHtml(t.name)}</option>`).join('');
+            statusSelect.innerHTML = '<option value="">-- None --</option>' +
+                assetStatusTypes.map(s => `<option value="${s.id}">${escapeHtml(s.name)}</option>`).join('');
+
+            // Clear all inputs
+            ['aa_hostname','aa_service_tag','aa_manufacturer','aa_model',
+             'aa_cpu_name','aa_speed','aa_memory','aa_bios_version',
+             'aa_operating_system','aa_feature_release','aa_build_number'].forEach(id => {
+                const el = document.getElementById(id);
+                if (el) { el.value = ''; el.classList.remove('invalid'); }
+            });
+            typeSelect.value = '';
+            statusSelect.value = '';
+
+            // Clear disk rows
+            clearDiskRows('aa');
+
+            document.getElementById('addAssetError').style.display = 'none';
+            document.getElementById('saveAssetBtn').disabled = false;
+            document.getElementById('addAssetModal').classList.add('active');
+            document.getElementById('aa_hostname').focus();
+        }
+
+        function closeAddAssetModal() {
+            document.getElementById('addAssetModal').classList.remove('active');
+        }
+
+        document.getElementById('addAssetModal').addEventListener('click', function(e) {
+            if (e.target === this) closeAddAssetModal();
+        });
+
+        async function saveNewAsset() {
+            const hostnameEl = document.getElementById('aa_hostname');
+            const hostname = hostnameEl.value.trim();
+
+            // Validate
+            if (!hostname) {
+                hostnameEl.classList.add('invalid');
+                hostnameEl.focus();
+                showAddAssetError('Hostname is required.');
+                return;
+            }
+            hostnameEl.classList.remove('invalid');
+
+            document.getElementById('saveAssetBtn').disabled = true;
+            document.getElementById('addAssetError').style.display = 'none';
+
+            const payload = {
+                hostname:          hostname,
+                service_tag:       document.getElementById('aa_service_tag').value.trim(),
+                manufacturer:      document.getElementById('aa_manufacturer').value.trim(),
+                model:             document.getElementById('aa_model').value.trim(),
+                cpu_name:          document.getElementById('aa_cpu_name').value.trim(),
+                speed:             document.getElementById('aa_speed').value.trim(),
+                memory:            document.getElementById('aa_memory').value.trim(),
+                bios_version:      document.getElementById('aa_bios_version').value.trim(),
+                operating_system:  document.getElementById('aa_operating_system').value.trim(),
+                feature_release:   document.getElementById('aa_feature_release').value.trim(),
+                build_number:      document.getElementById('aa_build_number').value.trim(),
+                asset_type_id:     document.getElementById('aa_asset_type_id').value,
+                asset_status_id:   document.getElementById('aa_asset_status_id').value,
+                disks:             collectDiskRows('aa'),
+            };
+
+            try {
+                const response = await fetch(API_BASE + 'create_asset.php', {
+                    method: 'POST',
+                    headers: { 'Content-Type': 'application/json' },
+                    body: JSON.stringify(payload)
+                });
+                const data = await response.json();
+
+                if (data.success) {
+                    closeAddAssetModal();
+                    await loadAssets(document.getElementById('assetSearch').value);
+                    // Select the newly created asset
+                    selectAsset(data.asset_id);
+                } else {
+                    showAddAssetError(data.error || 'Failed to create asset.');
+                    document.getElementById('saveAssetBtn').disabled = false;
+                }
+            } catch (err) {
+                showAddAssetError('Network error. Please try again.');
+                document.getElementById('saveAssetBtn').disabled = false;
+            }
+        }
+
+        function showAddAssetError(msg) {
+            const el = document.getElementById('addAssetError');
+            el.textContent = msg;
+            el.style.display = 'block';
+        }
+
+        /* ─────────────────────────────────────────────
+           Edit Asset
+        ───────────────────────────────────────────── */
+
+        let editingAssetId = null;
+
+        function openEditAssetModal(assetId) {
+            const asset = assets.find(a => a.id == assetId);
+            if (!asset) return;
+            editingAssetId = assetId;
+
+            // Populate type / status dropdowns
+            const typeSelect   = document.getElementById('ea_asset_type_id');
+            const statusSelect = document.getElementById('ea_asset_status_id');
+            typeSelect.innerHTML = '<option value="">-- None --</option>' +
+                assetTypes.map(t => `<option value="${t.id}" ${t.id == asset.asset_type_id ? 'selected' : ''}>${escapeHtml(t.name)}</option>`).join('');
+            statusSelect.innerHTML = '<option value="">-- None --</option>' +
+                assetStatusTypes.map(s => `<option value="${s.id}" ${s.id == asset.asset_status_id ? 'selected' : ''}>${escapeHtml(s.name)}</option>`).join('');
+
+            // Pre-fill all fields
+            const map = {
+                ea_hostname:         asset.hostname         || '',
+                ea_service_tag:      asset.service_tag      || '',
+                ea_manufacturer:     asset.manufacturer     || '',
+                ea_model:            asset.model            || '',
+                ea_cpu_name:         asset.cpu_name         || '',
+                ea_speed:            asset.speed            || '',
+                ea_memory:           asset.memory           || '',
+                ea_bios_version:     asset.bios_version     || '',
+                ea_operating_system: asset.operating_system || '',
+                ea_feature_release:  asset.feature_release  || '',
+                ea_build_number:     asset.build_number     || '',
+            };
+            Object.entries(map).forEach(([id, val]) => {
+                const el = document.getElementById(id);
+                if (el) { el.value = val; el.classList.remove('invalid'); }
+            });
+
+            // Load existing manual disks for this asset
+            clearDiskRows('ea');
+            loadDisksForEdit(assetId, 'ea');
+
+            document.getElementById('editAssetError').style.display = 'none';
+            document.getElementById('updateAssetBtn').disabled = false;
+            document.getElementById('editAssetModal').classList.add('active');
+            document.getElementById('ea_hostname').focus();
+        }
+
+        function closeEditAssetModal() {
+            document.getElementById('editAssetModal').classList.remove('active');
+            editingAssetId = null;
+        }
+
+        document.getElementById('editAssetModal').addEventListener('click', function(e) {
+            if (e.target === this) closeEditAssetModal();
+        });
+
+        async function saveEditedAsset() {
+            const hostnameEl = document.getElementById('ea_hostname');
+            const hostname   = hostnameEl.value.trim();
+
+            if (!hostname) {
+                hostnameEl.classList.add('invalid');
+                hostnameEl.focus();
+                showEditAssetError('Hostname is required.');
+                return;
+            }
+            hostnameEl.classList.remove('invalid');
+
+            document.getElementById('updateAssetBtn').disabled = true;
+            document.getElementById('editAssetError').style.display = 'none';
+
+            const payload = {
+                asset_id:          editingAssetId,
+                hostname:          hostname,
+                service_tag:       document.getElementById('ea_service_tag').value.trim(),
+                manufacturer:      document.getElementById('ea_manufacturer').value.trim(),
+                model:             document.getElementById('ea_model').value.trim(),
+                cpu_name:          document.getElementById('ea_cpu_name').value.trim(),
+                speed:             document.getElementById('ea_speed').value.trim(),
+                memory:            document.getElementById('ea_memory').value.trim(),
+                bios_version:      document.getElementById('ea_bios_version').value.trim(),
+                operating_system:  document.getElementById('ea_operating_system').value.trim(),
+                feature_release:   document.getElementById('ea_feature_release').value.trim(),
+                build_number:      document.getElementById('ea_build_number').value.trim(),
+                asset_type_id:     document.getElementById('ea_asset_type_id').value,
+                asset_status_id:   document.getElementById('ea_asset_status_id').value,
+                disks:             collectDiskRows('ea'),
+            };
+
+            try {
+                const response = await fetch(API_BASE + 'update_asset.php', {
+                    method: 'POST',
+                    headers: { 'Content-Type': 'application/json' },
+                    body: JSON.stringify(payload)
+                });
+                const data = await response.json();
+
+                if (data.success) {
+                    closeEditAssetModal();
+                    await loadAssets(document.getElementById('assetSearch').value);
+                    selectAsset(editingAssetId);
+                } else {
+                    showEditAssetError(data.error || 'Failed to update asset.');
+                    document.getElementById('updateAssetBtn').disabled = false;
+                }
+            } catch (err) {
+                showEditAssetError('Network error. Please try again.');
+                document.getElementById('updateAssetBtn').disabled = false;
+            }
+        }
+
+        function showEditAssetError(msg) {
+            const el = document.getElementById('editAssetError');
+            el.textContent = msg;
+            el.style.display = 'block';
+        }
+
+        /* ─────────────────────────────────────────────
+           Disk rows helpers (shared by Add & Edit)
+           prefix: 'aa' for Add modal, 'ea' for Edit modal
+        ───────────────────────────────────────────── */
+
+        let diskRowCounter = 0;
+
+        function addDiskRow(prefix, data = {}) {
+            const container = document.getElementById(`${prefix}_disk_rows`);
+            const emptyHint = document.getElementById(`${prefix}_disk_empty`);
+            if (emptyHint) emptyHint.style.display = 'none';
+
+            const id = ++diskRowCounter;
+
+            // Convert bytes → GB for display if coming from DB
+            const sizeGB = data.size_bytes ? (data.size_bytes / 1073741824).toFixed(0) : '';
+            const freeGB = data.free_bytes  ? (data.free_bytes  / 1073741824).toFixed(0) : '';
+
+            const row = document.createElement('div');
+            row.className = 'disk-row';
+            row.dataset.rowId = id;
+            row.innerHTML = `
+                <input type="text"   class="form-input" placeholder="C:" data-field="drive"       value="${escapeHtml(data.drive || '')}" autocomplete="off">
+                <input type="text"   class="form-input" placeholder="Windows" data-field="label"  value="${escapeHtml(data.label || '')}" autocomplete="off">
+                <input type="text"   class="form-input" placeholder="NTFS" data-field="file_system" value="${escapeHtml(data.file_system || '')}" autocomplete="off">
+                <input type="number" class="form-input" placeholder="256"  data-field="size_gb"   value="${sizeGB}" min="0" autocomplete="off">
+                <input type="number" class="form-input" placeholder="128"  data-field="free_gb"   value="${freeGB}" min="0" autocomplete="off">
+                <button type="button" class="btn-remove-disk" onclick="removeDiskRow(this, '${prefix}')" title="Remove">&times;</button>
+            `;
+            container.appendChild(row);
+        }
+
+        function removeDiskRow(btn, prefix) {
+            const row = btn.closest('.disk-row');
+            row.remove();
+            const container = document.getElementById(`${prefix}_disk_rows`);
+            const emptyHint = document.getElementById(`${prefix}_disk_empty`);
+            if (emptyHint && container.querySelectorAll('.disk-row').length === 0) {
+                emptyHint.style.display = '';
+            }
+        }
+
+        function clearDiskRows(prefix) {
+            const container = document.getElementById(`${prefix}_disk_rows`);
+            if (!container) return;
+            container.querySelectorAll('.disk-row').forEach(r => r.remove());
+            const emptyHint = document.getElementById(`${prefix}_disk_empty`);
+            if (emptyHint) emptyHint.style.display = '';
+        }
+
+        function collectDiskRows(prefix) {
+            const rows = document.querySelectorAll(`#${prefix}_disk_rows .disk-row`);
+            const disks = [];
+            rows.forEach(row => {
+                const drive       = row.querySelector('[data-field="drive"]').value.trim();
+                const label       = row.querySelector('[data-field="label"]').value.trim();
+                const file_system = row.querySelector('[data-field="file_system"]').value.trim();
+                const sizeGB      = parseFloat(row.querySelector('[data-field="size_gb"]').value) || 0;
+                const freeGB      = parseFloat(row.querySelector('[data-field="free_gb"]').value) || 0;
+
+                if (!drive && !sizeGB) return; // skip empty rows
+
+                const size_bytes = sizeGB ? Math.round(sizeGB * 1073741824) : null;
+                const free_bytes = freeGB ? Math.round(freeGB * 1073741824) : null;
+
+                disks.push({ drive, label, file_system, size_bytes, free_bytes });
+            });
+            return disks;
+        }
+
+        async function loadDisksForEdit(assetId, prefix) {
+            try {
+                const res  = await fetch(`${API_BASE}get_asset_disks.php?asset_id=${assetId}`);
+                const data = await res.json();
+                if (data.success && data.disks.length > 0) {
+                    // Only pre-fill manually-entered disks; agent disks are read-only in detail view
+                    const manualDisks = data.disks.filter(d => d.source === 'manual' || !d.source);
+                    manualDisks.forEach(d => addDiskRow(prefix, d));
+                }
+            } catch (e) { /* silently skip */ }
+        }
+
+        /* ═══════════════════════════════════════════════
+           EXPORT  (Excel via SheetJS, PDF via jsPDF)
+        ═══════════════════════════════════════════════ */
+
+        async function exportAssets(format) {
+            if (!assets || assets.length === 0) {
+                alert('No assets to export.');
+                return;
+            }
+
+            const scope = document.getElementById('exportScopeSelect').value;
+
+            // Fetch full detail (disks + assigned user) for every visible asset
+            const fullData = await fetchFullAssetData(assets);
+
+            if (scope === 'all') {
+                const rows = buildRows(fullData);
+                if (format === 'excel') exportExcel([{ title: 'All Assets', rows }]);
+                else                    exportPDF  ([{ title: 'All Assets', rows }]);
+
+            } else {
+                // Group by type or status
+                const groupKey  = scope === 'type'   ? 'asset_type_name'   : 'asset_status_name';
+                const groupLabel= scope === 'type'   ? 'Asset Type'        : 'Asset Status';
+                const groups    = {};
+                fullData.forEach(a => {
+                    const k = a[groupKey] || '— No ' + groupLabel + ' —';
+                    if (!groups[k]) groups[k] = [];
+                    groups[k].push(a);
+                });
+                const sheets = Object.keys(groups).sort((a,b)=>{
+                    if (a.startsWith('—')) return 1;
+                    if (b.startsWith('—')) return -1;
+                    return a.localeCompare(b);
+                }).map(k => ({ title: k, rows: buildRows(groups[k]) }));
+
+                if (format === 'excel') exportExcel(sheets);
+                else                    exportPDF  (sheets);
+            }
+        }
+
+        /* Fetch disks + assigned user for all assets in parallel (batched) */
+        async function fetchFullAssetData(assetList) {
+            const BATCH = 10;
+            const result = [...assetList]; // copy
+            for (let i = 0; i < result.length; i += BATCH) {
+                const slice = result.slice(i, i + BATCH);
+                await Promise.all(slice.map(async (asset) => {
+                    try {
+                        const [diskRes, userRes] = await Promise.all([
+                            fetch(`${API_BASE}get_asset_disks.php?asset_id=${asset.id}`),
+                            fetch(`${API_BASE}get_asset_users.php?asset_id=${asset.id}`)
+                        ]);
+                        const diskData = await diskRes.json();
+                        const userData = await userRes.json();
+                        asset._disks = (diskData.success && diskData.disks) ? diskData.disks : [];
+                        asset._user  = (userData.success && userData.users && userData.users[0])
+                                       ? userData.users[0] : null;
+                    } catch(e) {
+                        asset._disks = [];
+                        asset._user  = null;
+                    }
+                }));
+            }
+            return result;
+        }
+
+        /* Build flat row array for one group */
+        function buildRows(assetList) {
+            return assetList.map(a => {
+                const mem  = a.memory  ? (a.memory  / 1073741824).toFixed(1) + ' GB' : '-';
+                const spd  = a.speed   ? (a.speed   / 1000000000).toFixed(2) + ' GHz' : '-';
+                const user = a._user   ? (a._user.display_name || '') + (a._user.email ? ' <' + a._user.email + '>' : '') : 'Unassigned';
+                const diskStr = a._disks.length
+                    ? a._disks.map(d => {
+                        const sz  = d.size_bytes ? (d.size_bytes / 1073741824).toFixed(0) + 'GB' : '?';
+                        const fr  = d.free_bytes  ? (d.free_bytes  / 1073741824).toFixed(0) + 'GB free' : '';
+                        return `${d.drive || ''} ${sz}${fr ? ' / ' + fr : ''} ${d.file_system || ''}`.trim();
+                      }).join(' | ')
+                    : '-';
+                return {
+                    'Hostname':         a.hostname        || '-',
+                    'Asset Type':       a.asset_type_name || '-',
+                    'Asset Status':     a.asset_status_name || '-',
+                    'Assigned To':      user,
+                    'Manufacturer':     a.manufacturer    || '-',
+                    'Model':            a.model           || '-',
+                    'Service Tag':      a.service_tag     || '-',
+                    'CPU':              a.cpu_name        || '-',
+                    'CPU Speed':        spd,
+                    'Memory':           mem,
+                    'OS':               a.operating_system || '-',
+                    'Feature Release':  a.feature_release || '-',
+                    'Build Number':     a.build_number    || '-',
+                    'BIOS Version':     a.bios_version    || '-',
+                    'Storage':          diskStr,
+                };
+            });
+        }
+
+        /* ── Excel export ── */
+        function exportExcel(sheets) {
+            const wb = XLSX.utils.book_new();
+
+            // Summary sheet
+            const summaryData = [['Sheet Name', 'Asset Count']];
+            sheets.forEach(s => summaryData.push([s.title, s.rows.length]));
+            const summaryWs = XLSX.utils.aoa_to_sheet(summaryData);
+            summaryWs['!cols'] = [{ wch: 35 }, { wch: 14 }];
+            // Style header row
+            ['A1','B1'].forEach(ref => {
+                if (summaryWs[ref]) {
+                    summaryWs[ref].s = { font: { bold: true }, fill: { fgColor: { rgb: '1D7044' } } };
+                }
+            });
+            XLSX.utils.book_append_sheet(wb, summaryWs, 'Summary');
+
+            sheets.forEach(({ title, rows }) => {
+                if (rows.length === 0) return;
+                const ws = XLSX.utils.json_to_sheet(rows);
+
+                // Column widths
+                const colWidths = {
+                    'Hostname': 22, 'Asset Type': 16, 'Asset Status': 16,
+                    'Assigned To': 30, 'Manufacturer': 14, 'Model': 18,
+                    'Service Tag': 14, 'CPU': 28, 'CPU Speed': 12,
+                    'Memory': 10, 'OS': 20, 'Feature Release': 16,
+                    'Build Number': 16, 'BIOS Version': 14, 'Storage': 40
+                };
+                ws['!cols'] = Object.values(colWidths).map(w => ({ wch: w }));
+
+                // Safe sheet name (max 31 chars, no special chars)
+                const safeName = title.replace(/[:\\/?*\[\]]/g, '').substring(0, 31);
+                XLSX.utils.book_append_sheet(wb, ws, safeName || 'Sheet');
+            });
+
+            const ts  = new Date().toISOString().slice(0,10);
+            XLSX.writeFile(wb, `assets_export_${ts}.xlsx`);
+        }
+
+        /* ── PDF export ── */
+        function exportPDF(sheets) {
+            const { jsPDF } = window.jspdf;
+            const doc = new jsPDF({ orientation: 'landscape', unit: 'mm', format: 'a4' });
+
+            const COLS = ['Hostname','Asset Type','Asset Status','Assigned To','Manufacturer','Model','Service Tag','CPU','Memory','OS','Build Number','Storage'];
+            const colWidths = [28, 20, 20, 32, 22, 22, 18, 35, 16, 28, 22, 40];
+
+            let firstPage = true;
+            sheets.forEach(({ title, rows }) => {
+                if (rows.length === 0) return;
+                if (!firstPage) doc.addPage();
+                firstPage = false;
+
+                // Section title
+                doc.setFontSize(13);
+                doc.setTextColor(30, 112, 68);
+                doc.setFont(undefined, 'bold');
+                doc.text(title, 14, 16);
+
+                doc.setFontSize(9);
+                doc.setTextColor(100);
+                doc.setFont(undefined, 'normal');
+                doc.text(`${rows.length} asset${rows.length !== 1 ? 's' : ''}  ·  Exported ${new Date().toLocaleDateString('en-GB', {day:'2-digit',month:'short',year:'numeric'})}`, 14, 21);
+
+                const body = rows.map(r => COLS.map(c => r[c] || '-'));
+
+                doc.autoTable({
+                    head: [COLS],
+                    body,
+                    startY: 25,
+                    styles: {
+                        fontSize: 7.5,
+                        cellPadding: 2,
+                        overflow: 'linebreak',
+                        valign: 'top',
+                        lineColor: [220, 220, 220],
+                        lineWidth: 0.2
+                    },
+                    headStyles: {
+                        fillColor: [29, 112, 68],
+                        textColor: 255,
+                        fontStyle: 'bold',
+                        fontSize: 7.5
+                    },
+                    alternateRowStyles: { fillColor: [245, 250, 247] },
+                    columnStyles: Object.fromEntries(COLS.map((_, i) => [i, { cellWidth: colWidths[i] }])),
+                    margin: { left: 14, right: 14 },
+                    didDrawPage: (hookData) => {
+                        // Footer
+                        const pg = doc.internal.getCurrentPageInfo().pageNumber;
+                        doc.setFontSize(7);
+                        doc.setTextColor(160);
+                        doc.text(`Page ${pg}`, doc.internal.pageSize.width - 20, doc.internal.pageSize.height - 5);
+                        doc.text('Asset Management Export', 14, doc.internal.pageSize.height - 5);
+                    }
+                });
+            });
+
+            const ts = new Date().toISOString().slice(0,10);
+            doc.save(`assets_export_${ts}.pdf`);
+        }
     </script>
 </body>
 </html>

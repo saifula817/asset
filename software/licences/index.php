@@ -402,6 +402,256 @@ $path_prefix = '../../';
         .cost-text {
             font-weight: 500;
         }
+
+        /* ── Qty usage bar ── */
+        .qty-cell { white-space: nowrap; }
+        .qty-bar-wrap {
+            height: 5px;
+            background: #e0e0e0;
+            border-radius: 3px;
+            margin-top: 4px;
+            width: 80px;
+        }
+        .qty-bar-fill {
+            height: 100%;
+            border-radius: 3px;
+            transition: width .4s;
+        }
+        .qty-bar-fill.ok      { background: #43a047; }
+        .qty-bar-fill.warn    { background: #fb8c00; }
+        .qty-bar-fill.full    { background: #e53935; }
+        .qty-text { font-size: 12px; color: #555; }
+        .qty-unlimited { font-size: 12px; color: #aaa; font-style: italic; }
+
+        /* ── Hostname manage button ── */
+        .btn-hosts {
+            padding: 4px 10px;
+            background: #e8eaf6;
+            color: #3f51b5;
+            border: 1px solid #c5cae9;
+            border-radius: 4px;
+            font-size: 12px;
+            font-weight: 600;
+            cursor: pointer;
+            white-space: nowrap;
+        }
+        .btn-hosts:hover { background: #c5cae9; }
+
+        /* ── Hostname management modal ── */
+        .hm-overlay {
+            display: none;
+            position: fixed;
+            inset: 0;
+            background: rgba(0,0,0,.5);
+            z-index: 1200;
+            align-items: center;
+            justify-content: center;
+        }
+        .hm-overlay.open { display: flex; }
+        .hm-box {
+            background: #fff;
+            border-radius: 8px;
+            width: 720px;
+            max-width: 96%;
+            max-height: 88vh;
+            display: flex;
+            flex-direction: column;
+            box-shadow: 0 8px 40px rgba(0,0,0,.22);
+        }
+        .hm-header {
+            display: flex;
+            justify-content: space-between;
+            align-items: flex-start;
+            padding: 18px 22px 14px;
+            background: linear-gradient(135deg, #5c6bc0, #3f51b5);
+            border-radius: 8px 8px 0 0;
+            color: #fff;
+        }
+        .hm-header-left h3 { margin: 0 0 2px; font-size: 15px; font-weight: 600; }
+        .hm-header-left .hm-subtitle { font-size: 12px; opacity: .8; }
+        .hm-close {
+            background: rgba(255,255,255,.2);
+            border: none;
+            color: #fff;
+            font-size: 20px;
+            cursor: pointer;
+            width: 30px; height: 30px;
+            border-radius: 4px;
+            display: flex; align-items: center; justify-content: center;
+            flex-shrink: 0;
+        }
+        .hm-close:hover { background: rgba(255,255,255,.35); }
+
+        /* Quota banner */
+        .hm-quota-bar {
+            padding: 10px 22px;
+            background: #f8f9fa;
+            border-bottom: 1px solid #e8e8e8;
+            display: flex;
+            align-items: center;
+            gap: 14px;
+        }
+        .hm-quota-label { font-size: 12px; color: #555; font-weight: 600; }
+        .hm-quota-track {
+            flex: 1;
+            height: 8px;
+            background: #e0e0e0;
+            border-radius: 4px;
+            overflow: hidden;
+        }
+        .hm-quota-fill {
+            height: 100%;
+            border-radius: 4px;
+            transition: width .4s;
+        }
+        .hm-quota-fill.ok   { background: #43a047; }
+        .hm-quota-fill.warn { background: #fb8c00; }
+        .hm-quota-fill.full { background: #e53935; }
+        .hm-quota-text {
+            font-size: 13px;
+            font-weight: 700;
+            min-width: 60px;
+            text-align: right;
+        }
+        .hm-quota-text.ok   { color: #43a047; }
+        .hm-quota-text.warn { color: #fb8c00; }
+        .hm-quota-text.full { color: #e53935; }
+
+        /* Add hostname row */
+        .hm-add-row {
+            display: flex;
+            gap: 8px;
+            padding: 10px 22px;
+            border-bottom: 1px solid #eee;
+            background: #fafafa;
+            align-items: flex-start;
+        }
+        .hm-ac-wrap { position: relative; flex: 1; }
+        .hm-ac-input {
+            width: 100%;
+            padding: 7px 10px;
+            border: 1px solid #ddd;
+            border-radius: 4px;
+            font-size: 13px;
+            box-sizing: border-box;
+            font-family: monospace;
+        }
+        .hm-ac-input:focus { outline: none; border-color: #5c6bc0; box-shadow: 0 0 0 2px rgba(92,107,192,.12); }
+        .hm-ac-input.invalid { border-color: #e53935; }
+        .hm-ac-list {
+            position: absolute;
+            top: 100%;
+            left: 0; right: 0;
+            background: #fff;
+            border: 1px solid #ddd;
+            border-top: none;
+            border-radius: 0 0 4px 4px;
+            max-height: 160px;
+            overflow-y: auto;
+            z-index: 300;
+            box-shadow: 0 4px 10px rgba(0,0,0,.1);
+            display: none;
+        }
+        .hm-ac-list.open { display: block; }
+        .hm-ac-item {
+            padding: 6px 10px;
+            font-size: 13px;
+            font-family: monospace;
+            cursor: pointer;
+        }
+        .hm-ac-item:hover, .hm-ac-item.focused { background: #e8eaf6; }
+        .hm-ac-empty { padding: 8px 10px; font-size: 12px; color: #aaa; font-style: italic; }
+        .btn-hm-add {
+            padding: 7px 16px;
+            background: #43a047;
+            color: #fff;
+            border: none;
+            border-radius: 4px;
+            font-size: 13px;
+            font-weight: 600;
+            cursor: pointer;
+            white-space: nowrap;
+        }
+        .btn-hm-add:hover { background: #2e7d32; }
+        .btn-hm-add:disabled { opacity: .5; cursor: not-allowed; }
+        .hm-add-err {
+            font-size: 12px;
+            color: #e53935;
+            margin-top: 4px;
+            display: none;
+        }
+
+        /* Hostname table */
+        .hm-body { flex: 1; overflow-y: auto; }
+        .hm-table {
+            width: 100%;
+            border-collapse: collapse;
+        }
+        .hm-table thead th {
+            position: sticky; top: 0;
+            background: #f0f0f0;
+            padding: 8px 16px;
+            text-align: left;
+            font-size: 11px;
+            font-weight: 700;
+            color: #555;
+            text-transform: uppercase;
+            letter-spacing: .3px;
+            border-bottom: 2px solid #ddd;
+        }
+        .hm-table tbody td {
+            padding: 8px 16px;
+            font-size: 13px;
+            color: #333;
+            border-bottom: 1px solid #f0f0f0;
+            vertical-align: middle;
+        }
+        .hm-table tbody tr:hover { background: #fafafa; }
+        .hm-hostname-cell { font-family: monospace; font-weight: 500; }
+        .hm-source-badge {
+            display: inline-block;
+            padding: 1px 7px;
+            border-radius: 10px;
+            font-size: 10px;
+            font-weight: 700;
+            text-transform: uppercase;
+        }
+        .hm-source-manual { background: #fff3e0; color: #e65100; }
+        .hm-source-agent  { background: #e8f5e9; color: #2e7d32; }
+        .btn-hm-remove {
+            padding: 3px 10px;
+            background: #ffebee;
+            color: #c62828;
+            border: 1px solid #ffcdd2;
+            border-radius: 4px;
+            font-size: 12px;
+            cursor: pointer;
+            font-weight: 600;
+        }
+        .btn-hm-remove:hover { background: #ffcdd2; }
+        .hm-empty {
+            padding: 40px;
+            text-align: center;
+            color: #aaa;
+            font-size: 13px;
+        }
+        .hm-loading { padding: 30px; text-align: center; color: #aaa; font-size: 13px; }
+        .hm-footer {
+            padding: 12px 22px;
+            border-top: 1px solid #eee;
+            display: flex;
+            justify-content: flex-end;
+        }
+        .btn-hm-close {
+            padding: 7px 18px;
+            background: #6c757d;
+            color: #fff;
+            border: none;
+            border-radius: 4px;
+            font-size: 13px;
+            cursor: pointer;
+        }
+        .btn-hm-close:hover { background: #5a6268; }
     </style>
 </head>
 <body>
@@ -435,6 +685,7 @@ $path_prefix = '../../';
                         <th onclick="sortBy('quantity')" id="thQty">
                             Qty <span class="sort-icon"></span>
                         </th>
+                        <th id="thUsed">Used / Quota</th>
                         <th onclick="sortBy('renewal_date')" id="thRenewal">
                             Renewal Date <span class="sort-icon"></span>
                         </th>
@@ -444,14 +695,78 @@ $path_prefix = '../../';
                         <th onclick="sortBy('cost')" id="thCost">
                             Cost <span class="sort-icon"></span>
                         </th>
+                        <th>Hostnames</th>
                     </tr>
                 </thead>
                 <tbody id="licenceTableBody">
-                    <tr><td colspan="6">
+                    <tr><td colspan="8">
                         <div class="loading-spinner"><div class="spinner"></div></div>
                     </td></tr>
                 </tbody>
             </table>
+        </div>
+    </div>
+
+    <!-- Hostname Management Modal -->
+    <div class="hm-overlay" id="hmOverlay" onclick="if(event.target===this)closeHmModal()">
+        <div class="hm-box">
+            <div class="hm-header">
+                <div class="hm-header-left">
+                    <h3 id="hmTitle">Manage Hostnames</h3>
+                    <div class="hm-subtitle" id="hmSubtitle"></div>
+                </div>
+                <button class="hm-close" onclick="closeHmModal()">&times;</button>
+            </div>
+
+            <!-- Quota progress bar -->
+            <div class="hm-quota-bar" id="hmQuotaBar" style="display:none">
+                <span class="hm-quota-label">Licence Usage</span>
+                <div class="hm-quota-track">
+                    <div class="hm-quota-fill" id="hmQuotaFill" style="width:0%"></div>
+                </div>
+                <span class="hm-quota-text" id="hmQuotaText"></span>
+            </div>
+
+            <!-- Add hostname row -->
+            <div class="hm-add-row">
+                <div style="flex:1;">
+                    <div class="hm-ac-wrap">
+                        <input type="text" class="hm-ac-input" id="hmHostInput"
+                               placeholder="Type hostname to search..."
+                               autocomplete="off"
+                               oninput="hmAcSearch()"
+                               onfocus="hmAcSearch()"
+                               onkeydown="hmAcKeydown(event)">
+                        <input type="hidden" id="hmHostId">
+                        <div class="hm-ac-list" id="hmAcList"></div>
+                    </div>
+                    <div class="hm-add-err" id="hmAddErr"></div>
+                </div>
+                <button class="btn-hm-add" id="hmAddBtn" onclick="hmAddHostname()">+ Add Hostname</button>
+            </div>
+
+            <!-- Hostname list -->
+            <div class="hm-body">
+                <div class="hm-loading" id="hmLoading">Loading...</div>
+                <table class="hm-table" id="hmTable" style="display:none">
+                    <thead>
+                        <tr>
+                            <th>Hostname</th>
+                            <th>Version</th>
+                            <th>Install Date</th>
+                            <th>Last Seen</th>
+                            <th>Source</th>
+                            <th></th>
+                        </tr>
+                    </thead>
+                    <tbody id="hmTableBody"></tbody>
+                </table>
+                <div class="hm-empty" id="hmEmpty" style="display:none">No hostnames assigned to this licence yet.</div>
+            </div>
+
+            <div class="hm-footer">
+                <button class="btn-hm-close" onclick="closeHmModal()">Close</button>
+            </div>
         </div>
     </div>
 
@@ -594,16 +909,24 @@ $path_prefix = '../../';
                 const data = await response.json();
                 if (data.success) {
                     allLicences = data.licences;
+                    // Fetch used counts for all licences in parallel
+                    await Promise.all(allLicences.map(async l => {
+                        try {
+                            const r = await fetch(API_BASE + 'get_licence_hostnames.php?licence_id=' + l.id);
+                            const d = await r.json();
+                            l._used = d.success ? d.used : 0;
+                        } catch(e) { l._used = 0; }
+                    }));
                     filteredLicences = [...allLicences];
                     applySortAndRender();
                 } else {
                     document.getElementById('licenceTableBody').innerHTML =
-                        '<tr><td colspan="6"><div class="empty-state">Error: ' + escapeHtml(data.error) + '</div></td></tr>';
+                        '<tr><td colspan="8"><div class="empty-state">Error: ' + escapeHtml(data.error) + '</div></td></tr>';
                 }
             } catch (error) {
                 console.error('Error loading licences:', error);
                 document.getElementById('licenceTableBody').innerHTML =
-                    '<tr><td colspan="6"><div class="empty-state">Failed to load licence data</div></td></tr>';
+                    '<tr><td colspan="8"><div class="empty-state">Failed to load licence data</div></td></tr>';
             }
         }
 
@@ -662,7 +985,7 @@ $path_prefix = '../../';
             countEl.textContent = filteredLicences.length + ' licence' + (filteredLicences.length !== 1 ? 's' : '');
 
             if (filteredLicences.length === 0) {
-                tbody.innerHTML = `<tr><td colspan="6"><div class="empty-state">
+                tbody.innerHTML = `<tr><td colspan="8"><div class="empty-state">
                     <svg xmlns="http://www.w3.org/2000/svg" width="40" height="40" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round">
                         <path d="M21 2l-2 2m-7.61 7.61a5.5 5.5 0 1 1-7.778 7.778 5.5 5.5 0 0 1 7.777-7.777zm0 0L15.5 7.5m0 0l3 3L22 7l-3-3m-3.5 3.5L19 4"></path>
                     </svg>
@@ -673,7 +996,24 @@ $path_prefix = '../../';
 
             tbody.innerHTML = filteredLicences.map(l => {
                 const renewalClass = getRenewalClass(l.renewal_date, l.notice_period_days);
-                const statusClass = 'status-' + (l.status || 'active').toLowerCase();
+                const statusClass  = 'status-' + (l.status || 'active').toLowerCase();
+                const qty  = l.quantity != null ? parseInt(l.quantity) : null;
+                const used = parseInt(l._used || 0);
+
+                // Used/quota cell
+                let usedCell = '';
+                if (qty !== null) {
+                    const pct   = Math.min(100, Math.round((used / qty) * 100));
+                    const level = pct >= 100 ? 'full' : pct >= 80 ? 'warn' : 'ok';
+                    usedCell = `
+                        <div class="qty-text">${used} / ${qty}</div>
+                        <div class="qty-bar-wrap">
+                            <div class="qty-bar-fill ${level}" style="width:${pct}%"></div>
+                        </div>`;
+                } else {
+                    usedCell = `<div class="qty-text">${used} <span class="qty-unlimited">/ ∞</span></div>`;
+                }
+
                 return `
                 <tr onclick="openLicenceModal(${l.id})">
                     <td>
@@ -681,10 +1021,16 @@ $path_prefix = '../../';
                         ${l.app_publisher ? '<div class="publisher-text">' + escapeHtml(l.app_publisher) + '</div>' : ''}
                     </td>
                     <td><span class="type-badge">${escapeHtml(l.licence_type)}</span></td>
-                    <td>${l.quantity != null ? escapeHtml(String(l.quantity)) : '\u2014'}</td>
+                    <td>${qty != null ? qty : '<span class="qty-unlimited">Unlimited</span>'}</td>
+                    <td class="qty-cell">${usedCell}</td>
                     <td class="${renewalClass}">${l.renewal_date ? formatDate(l.renewal_date) : '\u2014'}</td>
                     <td><span class="${statusClass}">${escapeHtml(l.status)}</span></td>
                     <td class="cost-text">${formatCost(l.cost, l.currency)}</td>
+                    <td onclick="event.stopPropagation()">
+                        <button class="btn-hosts" onclick="openHmModal(${l.id})">
+                            Manage (${used}${qty != null ? '/' + qty : ''})
+                        </button>
+                    </td>
                 </tr>`;
             }).join('');
         }
@@ -925,8 +1271,272 @@ $path_prefix = '../../';
         }
 
         document.addEventListener('keydown', function(e) {
-            if (e.key === 'Escape') closeLicenceModal();
+            if (e.key === 'Escape') {
+                closeLicenceModal();
+                closeHmModal();
+            }
         });
+
+        /* ═══════════════════════════════════════════════════════
+           HOSTNAME MANAGEMENT MODAL
+        ═══════════════════════════════════════════════════════ */
+
+        let hmLicenceId  = null;
+        let hmAppId      = null;
+        let hmQuantity   = null;   // null = unlimited
+        let hmAcAssets   = [];
+        let hmAcFocusIdx = -1;
+        let hmAcTimer    = null;
+
+        async function openHmModal(licenceId) {
+            hmLicenceId = licenceId;
+            hmAppId     = null;
+            hmQuantity  = null;
+
+            // Reset UI
+            document.getElementById('hmHostInput').value = '';
+            document.getElementById('hmHostInput').classList.remove('invalid');
+            document.getElementById('hmHostId').value   = '';
+            document.getElementById('hmAddErr').style.display = 'none';
+            document.getElementById('hmLoading').style.display = 'block';
+            document.getElementById('hmTable').style.display   = 'none';
+            document.getElementById('hmEmpty').style.display   = 'none';
+            document.getElementById('hmQuotaBar').style.display = 'none';
+            document.getElementById('hmAddBtn').disabled = false;
+            closeHmAcList();
+
+            document.getElementById('hmOverlay').classList.add('open');
+
+            await refreshHmModal();
+            document.getElementById('hmHostInput').focus();
+        }
+
+        function closeHmModal() {
+            document.getElementById('hmOverlay').classList.remove('open');
+            hmLicenceId = null;
+        }
+
+        async function refreshHmModal() {
+            if (!hmLicenceId) return;
+            try {
+                const res  = await fetch(API_BASE + 'get_licence_hostnames.php?licence_id=' + hmLicenceId);
+                const data = await res.json();
+                if (!data.success) throw new Error(data.error);
+
+                hmAppId    = data.app_id;
+                hmQuantity = data.quantity != null ? parseInt(data.quantity) : null;
+                const used = parseInt(data.used);
+
+                // Header
+                document.getElementById('hmTitle').textContent =
+                    'Manage Hostnames — ' + (data.app_name || '');
+                document.getElementById('hmSubtitle').textContent =
+                    (data.publisher ? data.publisher + '  ·  ' : '') +
+                    used + ' hostname' + (used !== 1 ? 's' : '') + ' assigned' +
+                    (hmQuantity !== null ? ' (quota: ' + hmQuantity + ')' : '');
+
+                // Quota bar
+                if (hmQuantity !== null) {
+                    const pct   = Math.min(100, Math.round((used / hmQuantity) * 100));
+                    const level = pct >= 100 ? 'full' : pct >= 80 ? 'warn' : 'ok';
+                    document.getElementById('hmQuotaBar').style.display  = 'flex';
+                    document.getElementById('hmQuotaFill').style.width    = pct + '%';
+                    document.getElementById('hmQuotaFill').className      = 'hm-quota-fill ' + level;
+                    document.getElementById('hmQuotaText').textContent    = used + ' / ' + hmQuantity;
+                    document.getElementById('hmQuotaText').className      = 'hm-quota-text ' + level;
+                    // Disable Add button if full
+                    document.getElementById('hmAddBtn').disabled = (used >= hmQuantity);
+                } else {
+                    document.getElementById('hmQuotaBar').style.display = 'none';
+                    document.getElementById('hmAddBtn').disabled = false;
+                }
+
+                // Table
+                document.getElementById('hmLoading').style.display = 'none';
+                if (data.hostnames.length === 0) {
+                    document.getElementById('hmEmpty').style.display = 'block';
+                    document.getElementById('hmTable').style.display = 'none';
+                } else {
+                    document.getElementById('hmEmpty').style.display = 'none';
+                    document.getElementById('hmTable').style.display = 'table';
+                    document.getElementById('hmTableBody').innerHTML = data.hostnames.map(h => `
+                        <tr>
+                            <td class="hm-hostname-cell">${escapeHtml(h.hostname)}</td>
+                            <td>${escapeHtml(h.display_version || '—')}</td>
+                            <td>${escapeHtml(h.install_date  || '—')}</td>
+                            <td>${escapeHtml(h.last_seen     || '—')}</td>
+                            <td>
+                                <span class="hm-source-badge ${h.source === 'manual' ? 'hm-source-manual' : 'hm-source-agent'}">
+                                    ${escapeHtml(h.source || 'agent')}
+                                </span>
+                            </td>
+                            <td>
+                                <button class="btn-hm-remove"
+                                        onclick="hmRemoveHostname(${h.host_id}, '${escapeHtml(h.hostname)}')">
+                                    Remove
+                                </button>
+                            </td>
+                        </tr>
+                    `).join('');
+                }
+
+                // Also refresh the main table used counts
+                const lic = allLicences.find(l => l.id == hmLicenceId);
+                if (lic) {
+                    lic._used = used;
+                    renderTable();
+                }
+
+            } catch(e) {
+                document.getElementById('hmLoading').textContent = 'Error: ' + e.message;
+            }
+        }
+
+        /* ── Autocomplete ── */
+        async function hmAcSearch() {
+            const q = document.getElementById('hmHostInput').value.trim();
+            clearTimeout(hmAcTimer);
+            hmAcTimer = setTimeout(async () => {
+                try {
+                    const res  = await fetch(API_BASE + 'search_assets.php?q=' + encodeURIComponent(q));
+                    const data = await res.json();
+                    if (data.success) {
+                        hmAcAssets   = data.assets;
+                        hmAcFocusIdx = -1;
+                        renderHmAcList(q);
+                    }
+                } catch(e) { /* ignore */ }
+            }, 180);
+        }
+
+        function renderHmAcList(q) {
+            const list = document.getElementById('hmAcList');
+            if (!hmAcAssets.length) {
+                list.innerHTML = '<div class="hm-ac-empty">No matching assets</div>';
+                list.classList.add('open');
+                return;
+            }
+            const lq = q.toLowerCase();
+            list.innerHTML = hmAcAssets.map((a, i) => {
+                const hn   = escapeHtml(a.hostname);
+                const bold = lq ? hn.replace(new RegExp(`(${lq.replace(/[.*+?^${}()|[\]\\]/g,'\\$&')})`, 'gi'), '<strong>$1</strong>') : hn;
+                return `<div class="hm-ac-item" data-id="${a.id}" data-hostname="${escapeHtml(a.hostname)}"
+                             onmousedown="hmSelectAsset(${a.id},'${escapeHtml(a.hostname)}')"
+                             data-idx="${i}">${bold}</div>`;
+            }).join('');
+            list.classList.add('open');
+        }
+
+        function hmSelectAsset(id, hostname) {
+            document.getElementById('hmHostId').value    = id;
+            document.getElementById('hmHostInput').value = hostname;
+            document.getElementById('hmHostInput').classList.remove('invalid');
+            closeHmAcList();
+        }
+
+        function closeHmAcList() {
+            document.getElementById('hmAcList').classList.remove('open');
+            hmAcFocusIdx = -1;
+        }
+
+        function hmAcKeydown(e) {
+            const items = document.querySelectorAll('#hmAcList .hm-ac-item');
+            if (!items.length) return;
+            if (e.key === 'ArrowDown') {
+                e.preventDefault();
+                hmAcFocusIdx = Math.min(hmAcFocusIdx + 1, items.length - 1);
+                items.forEach((el, i) => el.classList.toggle('focused', i === hmAcFocusIdx));
+            } else if (e.key === 'ArrowUp') {
+                e.preventDefault();
+                hmAcFocusIdx = Math.max(hmAcFocusIdx - 1, 0);
+                items.forEach((el, i) => el.classList.toggle('focused', i === hmAcFocusIdx));
+            } else if (e.key === 'Enter' && hmAcFocusIdx >= 0) {
+                e.preventDefault();
+                const item = items[hmAcFocusIdx];
+                hmSelectAsset(parseInt(item.dataset.id), item.dataset.hostname);
+            } else if (e.key === 'Escape') {
+                closeHmAcList();
+            }
+        }
+
+        document.addEventListener('click', function(e) {
+            if (!e.target.closest('.hm-ac-wrap')) closeHmAcList();
+        });
+
+        /* ── Add hostname ── */
+        async function hmAddHostname() {
+            const hostId   = document.getElementById('hmHostId').value;
+            const hostInput= document.getElementById('hmHostInput');
+
+            if (!hostId) {
+                hostInput.classList.add('invalid');
+                showHmErr('Please select a hostname from the list.');
+                return;
+            }
+            hostInput.classList.remove('invalid');
+
+            // Check quota before even hitting server
+            if (hmQuantity !== null) {
+                const curUsed = document.querySelectorAll('#hmTableBody tr').length;
+                if (curUsed >= hmQuantity) {
+                    showHmErr(`Quota reached (${curUsed}/${hmQuantity}). Increase the licence quantity first.`);
+                    return;
+                }
+            }
+
+            document.getElementById('hmAddBtn').disabled = true;
+            hideHmErr();
+
+            try {
+                const res  = await fetch(API_BASE + 'manage_licence_hostname.php', {
+                    method:  'POST',
+                    headers: { 'Content-Type': 'application/json' },
+                    body:    JSON.stringify({ action: 'add', licence_id: hmLicenceId, host_id: parseInt(hostId) })
+                });
+                const data = await res.json();
+                if (data.success) {
+                    document.getElementById('hmHostInput').value = '';
+                    document.getElementById('hmHostId').value    = '';
+                    await refreshHmModal();
+                } else {
+                    showHmErr(data.error || 'Failed to add hostname.');
+                    document.getElementById('hmAddBtn').disabled = false;
+                }
+            } catch(e) {
+                showHmErr('Network error. Please try again.');
+                document.getElementById('hmAddBtn').disabled = false;
+            }
+        }
+
+        /* ── Remove hostname ── */
+        async function hmRemoveHostname(hostId, hostname) {
+            if (!confirm(`Remove "${hostname}" from this licence?`)) return;
+
+            try {
+                const res  = await fetch(API_BASE + 'manage_licence_hostname.php', {
+                    method:  'POST',
+                    headers: { 'Content-Type': 'application/json' },
+                    body:    JSON.stringify({ action: 'remove', licence_id: hmLicenceId, host_id: hostId })
+                });
+                const data = await res.json();
+                if (data.success) {
+                    await refreshHmModal();
+                } else {
+                    alert('Error: ' + data.error);
+                }
+            } catch(e) {
+                alert('Network error. Please try again.');
+            }
+        }
+
+        function showHmErr(msg) {
+            const el = document.getElementById('hmAddErr');
+            el.textContent    = msg;
+            el.style.display  = 'block';
+        }
+        function hideHmErr() {
+            document.getElementById('hmAddErr').style.display = 'none';
+        }
     </script>
 </body>
 </html>
